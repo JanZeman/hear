@@ -51,13 +51,22 @@ is_credential=0
 printf '%s' "$target" | grep -qE "$credential_pattern" && is_credential=1
 
 is_cross_repo=0
+is_sibling_worktree=0
 if [[ -n "$cwd" ]]; then
   target_dir="$(dirname "$target")"
   target_root="$(git -C "$target_dir" rev-parse --show-toplevel 2>/dev/null || true)"
   session_root="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null || true)"
   if [[ -n "$target_root" && -n "$session_root" && "$target_root" != "$session_root" ]]; then
     is_cross_repo=1
+    target_common="$(git -C "$target_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+    session_common="$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+    [[ -n "$target_common" && "$target_common" == "$session_common" ]] && is_sibling_worktree=1
   fi
+fi
+
+if [[ "$is_sibling_worktree" -eq 1 && "$is_credential" -eq 0 ]]; then
+  echo "Reminder (worktree boundary): the target of this action is in a sibling worktree of this repository ($target_root), not this session's own worktree ($session_root). Confirm the task names that worktree before editing or acting there; otherwise use the path under $session_root."
+  exit 0
 fi
 
 if [[ "$is_credential" -eq 1 || "$is_cross_repo" -eq 1 ]]; then

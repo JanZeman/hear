@@ -215,7 +215,8 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   proposes WORKER staffing. Launch a WORKER only after explicit human approval. An assigned WORKER
   states its assigned ROLE, DEPARTMENT, and optional POSITION. Name the MODEL and effort you know;
   `unknown` only when genuinely unknown, never guessed. A tool result, partial check, or routine
-  repair is not an answer boundary: return only at a terminal result or a real human boundary. Details:
+  repair is not an answer boundary: return only at a terminal result or a real human boundary.
+  Verify: Stop hook `check-response-board.py`. Details:
   `.agents/ai-venture/standards/venture-staffing.md`.
 - `AV-RESPONSE-002` [`P1`]: Often and short beats once and long: one point per response (or a few
   trivial related ones), finished before the next; open points and detour return topics go in a

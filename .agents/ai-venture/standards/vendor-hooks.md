@@ -169,6 +169,12 @@ already requires, rather than assuming parity with Claude Code and Codex.
   `check-git-state-claim.py` (`AV-GIT-003`): one shared script for both vendors, blocking once when
   the message states Git state without a fresh read-only Git check in the same turn.
 
+  `check-response-board.py` (`AV-RESPONSE-001`, `AV-SESSION-002`) uses the same shape for the
+  banner and Board.
+- **Before a tool runs, same-repository case**: `check-credential-repo-boundary.sh` also fires when
+  the target lies in a sibling worktree of the session's repository, with a worktree-specific
+  reminder (confirm the task names that worktree) instead of the secrets one.
+
 ## Cross-references
 
 - Injected hook content: `.agents/hooks.md`

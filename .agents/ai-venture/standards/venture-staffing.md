@@ -73,6 +73,13 @@ POSITION instead; it does not become a Department owner or coordinate further st
 `ELAPSED` is measured from the first action of the turn: record the start then and subtract it
 before returning; recheck a complex result that shows only seconds.
 
+**Enforcement**: `scripts/check-response-board.py` runs as a `Stop` hook for Claude Code and Codex.
+When the outgoing message lacks any Board part (header, `ROLE`, `LEAD DEPARTMENT`, `MODEL`,
+`ELAPSED`, `Summary:`, `NEXT`), or the session's first message lacks the banner, it blocks the stop
+once and asks for the complete reply. It fires at most once per stop (`stop_hook_active`), leaves a
+dispatched WORKER (staffing contract in the environment) alone, and always exits 0. It checks the
+presence of each part, not the truth of `ELAPSED`.
+
 The answer ends with the matching next-step block:
 
 ```text

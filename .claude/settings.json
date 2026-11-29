@@ -48,6 +48,14 @@
             "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-git-state-claim.py\"; [[ -f \"$CHECK\" ]] && python3 \"$CHECK\" claude || true"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-response-board.py\"; [[ -f \"$CHECK\" ]] && python3 \"$CHECK\" claude || true"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
