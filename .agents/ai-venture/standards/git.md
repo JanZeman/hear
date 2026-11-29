@@ -117,17 +117,21 @@ asks.
 1. **Identity source.** A commit uses the repository's configured `user.name` and `user.email`,
    exactly as `git config user.name` and `git config user.email` resolve them. The agent never
    passes `-c user.name=...`, `-c user.email=...`, `--author`, or `GIT_AUTHOR_*`/`GIT_COMMITTER_*`
-   values, and never writes a name or an email into a file or a rule. ai-venture itself contains
-   no identity.
+   values. The one place an identity is written is the Venture's own owner record, `## Owner` in
+   `.agents/VENTURE.md` (`Name <email>`); ai-venture's template contains none.
 2. **Missing or tool identity.** When either value is unset, or the configured identity is clearly
    a tool's rather than the human's -- a vendor or bot name or address such as
-   `Claude <noreply@anthropic.com>`, a `[bot]` account, or a hosted environment's default -- the
-   agent treats it as unset: it stops and asks the human to set their own identity in that
-   repository (`git config user.name "<your name>"`, `git config user.email "<your email>"`), or to
-   name the values the agent should set there. It does not guess, borrow a value from somewhere
-   else (another repository, an earlier commit, a profile), override the identity for one command,
-   or use a placeholder. Hosted sessions (cloud sessions, CI agents, other vendors' sandboxes) meet
-   this case first, because their containers preconfigure the tool's identity.
+   `Claude <noreply@anthropic.com>`, a `[bot]` account, or a hosted environment's default -- it
+   counts as unset, and the Venture owner's identity is set in that clone's own Git config without
+   asking: `python3 scripts/venture.py --root . git-identity` does it, and the session-start guard,
+   `scripts/run-confirmed-commit.sh`, and the fleet update run it. Hosted sessions (cloud sessions,
+   CI agents, other vendors' sandboxes) meet this case first, because their containers preconfigure
+   the tool's identity. The agent asks the human only when the records disagree: a configured
+   identity is a different person's, or an operator's note (the ai-venture client registry's
+   `owner`) differs from `## Owner`. Then it stops and asks which identity commits there. When no
+   owner is recorded, it asks once and writes the answer under `## Owner`. It never guesses,
+   borrows a value from somewhere else (another repository, an earlier commit, a profile),
+   overrides the identity for one command, or uses a placeholder.
 3. **No attribution.** No commit message, pull request title or description, review, or comment
    carries a `Co-Authored-By` or session trailer, a "Generated with" line, a tool header or
    footer, or a link back to the agent's session. A host tool's default header or footer, such as a
@@ -145,8 +149,9 @@ asks.
    not an `AGENTS.md` edit.
 
 Git config is never versioned, so a fresh clone starts without an identity. The session-start
-guard reports a missing or tool identity as `AV-Q007` without printing either value, and
-`scripts/run-confirmed-commit.sh` refuses to run until the repository carries the human's own. A
+guard sets it from `## Owner` and reports only an unrecorded owner or a conflict as `AV-Q007`,
+without printing either value; `scripts/run-confirmed-commit.sh` refuses to run until the
+repository carries the human's own. A
 submodule such as `_sub/ai-venture` keeps its own separate Git config. Reading it needs no identity,
 and agents never commit there; a human who commits inside it sets its identity there separately.
 

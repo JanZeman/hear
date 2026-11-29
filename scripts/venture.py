@@ -10,6 +10,7 @@ import os
 from datetime import date, timedelta
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -78,6 +79,10 @@ CHECK_TTLS = {
 
 class VentureError(ValueError):
     """Invalid or incomplete Venture state."""
+
+
+class OwnerConflict(VentureError):
+    """Two records of who commits disagree; only the human can say which one holds."""
 
 
 def word_count(text: str) -> int:
@@ -173,6 +178,75 @@ def load_identity(root: Path) -> str | None:
     if not path.is_file():
         return None
     return _section_value(path.read_text(encoding="utf-8"), IDENTITY_SECTION)
+
+
+OWNER_SECTION = "Owner"
+_OWNER_LINE = re.compile(r"^(?P<name>[^<>\n]*\S)\s*<(?P<email>[^<>\s@]+@[^<>\s@]+)>$")
+# A hosted container's preconfigured address or a `[bot]` account is a tool's identity, never the
+# human's, so it counts as unset (AV-GIT-002). Keep in sync with run-confirmed-commit.sh.
+_TOOL_IDENTITY = re.compile(r"\[bot\]|^no-?reply@", re.I | re.M)
+
+
+def parse_owner(value: str) -> tuple[str, str] | None:
+    match = _OWNER_LINE.match(" ".join(value.split()))
+    return (match.group("name"), match.group("email")) if match else None
+
+
+def load_owner(root: Path) -> tuple[str, str] | None:
+    """The Venture owner from `## Owner` in `.agents/VENTURE.md`, as `Name <email>`, or None.
+
+    The Venture repository is the single source of who owns it. Every commit an agent makes there
+    carries this identity (AV-GIT-002), so a fresh or hosted clone needs no question to commit.
+    """
+    path = root / ".agents" / "VENTURE.md"
+    if not path.is_file():
+        return None
+    value = _section_value(path.read_text(encoding="utf-8"), OWNER_SECTION)
+    return parse_owner(value) if value else None
+
+
+def _git_config(root: Path, key: str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), "config", key], text=True, capture_output=True, check=False
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def ensure_git_identity(root: Path, expected: str | None = None) -> str:
+    """Set this clone's Git identity to the Venture owner unless a different human's is configured.
+
+    Returns `set` or `ok`. Raises VentureError, naming no value (the message lands in agent
+    context and logs), when no owner is recorded, and its OwnerConflict subclass (exit 3) when
+    `expected` (an operator's note, such as the client registry's `owner`) disagrees with the
+    recorded owner or a different person's identity is configured. Only those cases go to the
+    human: asking every fresh clone the same answered question teaches people not to read it.
+    """
+    owner = load_owner(root)
+    noted = parse_owner(expected) if expected else None
+    if expected and noted is None:
+        raise OwnerConflict("the noted owner is not `Name <email>`; ask the human")
+    if owner is None and noted is None:
+        raise VentureError(
+            "no Venture owner is recorded; ask the human once and write `Name <email>` under "
+            "## Owner in .agents/VENTURE.md"
+        )
+    if owner is not None and noted is not None and owner != noted:
+        raise OwnerConflict(
+            "the Venture owner in .agents/VENTURE.md differs from the operator's note; ask the human"
+        )
+    name, email = owner or noted
+    current = (_git_config(root, "user.name"), _git_config(root, "user.email"))
+    if current == (name, email):
+        return "ok"
+    human = all(current) and not _TOOL_IDENTITY.search("\n".join(current))
+    if human:
+        raise OwnerConflict(
+            "this clone's Git identity is a person's other than the Venture owner; ask the human "
+            "which one commits here"
+        )
+    for key, value in (("user.name", name), ("user.email", email)):
+        subprocess.run(["git", "-C", str(root), "config", key, value], check=True)
+    return "set"
 
 
 REVIEW_LOG = Path(".agents") / "OKR_REVIEWS.md"
@@ -634,6 +708,8 @@ def build_parser() -> argparse.ArgumentParser:
     visibility = subparsers.add_parser("wiki-visibility")
     visibility.add_argument("--registry", type=Path)
     visibility.add_argument("--path")
+    identity = subparsers.add_parser("git-identity")
+    identity.add_argument("--expect")
     migrate = subparsers.add_parser("migrate-wiki")
     migrate.add_argument("--registry", type=Path)
     return parser
@@ -681,13 +757,15 @@ def main() -> int:
                     f"`python3 scripts/venture.py --root . migrate-wiki` and commit {WIKI_FILE}",
                     file=sys.stderr,
                 )
+        elif args.command == "git-identity":
+            print(ensure_git_identity(root, args.expect))
         elif args.command == "migrate-wiki":
             print("written" if migrate_wiki(root, args.registry) else f"unchanged: {WIKI_FILE} exists")
         elif args.command == "wiki-visibility":
             print(json.dumps(wiki_visibility(root, args.registry, args.path), sort_keys=True))
     except VentureError as error:
         print(f"Venture: {error}", file=sys.stderr)
-        return 2
+        return 3 if isinstance(error, OwnerConflict) else 2
     return 0
 
 

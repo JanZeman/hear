@@ -260,25 +260,16 @@ if [[ -f "scripts/venture.py" ]]; then
   fi
 fi
 
-# AV-Q007: commits carry the identity in this clone's own Git config (AV-GIT-002), and Git
-# config is never versioned, so a fresh clone starts without it. Name the missing key, never a
-# value: the guard output lands in agent context and logs.
-_q_missing_identity=""
-for _q_key in user.name user.email; do
-  if [[ -z "$(git -C "$ROOT_DIR" config "$_q_key" 2>/dev/null || true)" ]]; then
-    _q_missing_identity="${_q_missing_identity:+$_q_missing_identity and }$_q_key"
+# AV-Q007: commits carry the Venture owner's identity in this clone's own Git config
+# (AV-GIT-002). Git config is never versioned, so a fresh or hosted clone starts without it, or
+# with a tool's. Set it from `## Owner` in .agents/VENTURE.md; only an unrecorded owner or a
+# different person's configured identity is a finding. Never print a value: guard output lands in
+# agent context and logs.
+if [[ -f "scripts/venture.py" ]]; then
+  _q_identity_error="$(python3 scripts/venture.py --root "$ROOT_DIR" git-identity 2>&1 >/dev/null || true)"
+  if [[ -n "$_q_identity_error" ]]; then
+    _q_add "AV-Q007: ${_q_identity_error#Venture: }."
   fi
-done
-if [[ -n "$_q_missing_identity" ]]; then
-  _q_verb="is"; [[ "$_q_missing_identity" == *" and "* ]] && _q_verb="are"
-  _q_add "AV-Q007: Git $_q_missing_identity $_q_verb not set in this repository, so no commit can carry your identity. Set it here: git config user.name \"<your name>\" and git config user.email \"<your email>\"."
-fi
-# A tool's identity (a hosted container's preconfigured `noreply@` address or a `[bot]` account)
-# counts as unset (AV-GIT-002 case 2). Keep in sync with run-confirmed-commit.sh; never print it.
-if [[ -z "$_q_missing_identity" ]] &&
-  printf '%s\n%s\n' "$(git -C "$ROOT_DIR" config user.name 2>/dev/null || true)" \
-    "$(git -C "$ROOT_DIR" config user.email 2>/dev/null || true)" | grep -Eiq '\[bot\]|^no-?reply@'; then
-  _q_add "AV-Q007: Git identity in this repository is a tool's, not yours, so a commit would not look like your own. Set yours here: git config user.name \"<your name>\" and git config user.email \"<your email>\"."
 fi
 
 if [[ -n "$_q_findings" ]]; then

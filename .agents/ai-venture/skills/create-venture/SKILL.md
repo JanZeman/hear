@@ -14,7 +14,8 @@ owns the detailed commands and topology.
 Load `venture-discovery`. Ask the responsible human why the Venture exists, then collect only
 the follow-ups needed to clarify beneficiary, intended outcome, constraints, and its role beside
 their other work. Draft Identity, Purpose, Vision, Strategy, and the smallest evidence-based set
-of Goals. Do not persist them until the human approves the complete interpretation.
+of Goals. Ask who owns the Venture, as `Name <email>`, for `## Owner`: agents commit under
+that identity. Do not persist them until the human approves the complete interpretation.
 
 ## 2. Seed the repository
 

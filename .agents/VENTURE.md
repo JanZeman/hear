@@ -50,3 +50,7 @@ until it is demonstrated to real people; if that demonstration doesn't generate 
 rather than continue on momentum.
 
 <!-- The current high-level choices for reaching the Vision. Prefer one short paragraph. -->
+
+## Owner
+
+Jan Zeman <jan.zeman@gmail.com>

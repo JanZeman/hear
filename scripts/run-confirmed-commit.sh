@@ -92,6 +92,16 @@ cd "$root"
 unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 # A tool's identity (a hosted container's preconfigured `noreply@` address or a `[bot]` account)
 # is not the human's, so it counts as unset (AV-GIT-002 case 2). Keep in sync with the guard's AV-Q007.
+# Set the Venture owner's identity from .agents/VENTURE.md first, so a fresh or hosted clone
+# needs no question; a disagreement is reported below as an unset identity, never guessed.
+if [[ -f scripts/venture.py ]]; then
+  _identity_status=0
+  _identity_error="$(python3 scripts/venture.py --root . git-identity 2>&1 >/dev/null)" || _identity_status=$?
+  if [[ "$_identity_status" -eq 3 ]]; then
+    echo "ERROR ${_identity_error#Venture: }; nothing was run." >&2
+    exit 4
+  fi
+fi
 _name="$(git config user.name || true)"
 _email="$(git config user.email || true)"
 if printf '%s\n%s\n' "$_name" "$_email" | grep -Eiq '\[bot\]|^no-?reply@'; then
@@ -99,7 +109,8 @@ if printf '%s\n%s\n' "$_name" "$_email" | grep -Eiq '\[bot\]|^no-?reply@'; then
 fi
 if [[ -z "$_name" || -z "$_email" ]]; then
   echo "ERROR Git identity is not configured for $root, or it is a tool's, not yours; nothing was run." >&2
-  echo "      Ask the human to set it in this repository, then show the block again:" >&2
+  echo "      Record the owner as \`Name <email>\` under ## Owner in .agents/VENTURE.md, or ask" >&2
+  echo "      the human to set it in this repository, then show the block again:" >&2
   echo "        git config user.name \"<your name>\"" >&2
   echo "        git config user.email \"<your email>\"" >&2
   exit 4
