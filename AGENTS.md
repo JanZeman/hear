@@ -196,6 +196,8 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   ladder configured means no check and no line.
 - `AV-RESEARCH-001` [`P1`]: Before building a new mechanism, search for prior art -- upstream,
   published practice, or existing code here -- and adopt or adapt it; build new only when none fits.
+- `AV-RELNOTES-001` [`P1`]: Before writing release notes or a changelog, load
+  `.agents/ai-venture/skills/release-notes/SKILL.md`.
 - `AV-RULE-SYNTAX-001` [`P1`]: Before writing or editing any rule, load
   `.agents/ai-venture/standards/rule-writing.md` first.
 - `AV-REQUEST-001` [`P1`]: An ai-venture gap or defect is a request, not a workaround: record it
@@ -226,8 +228,7 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-STYLE-001` [`P1`]: Never emit Unicode U+2014 in any agent-authored text or file
   (chat, correspondence, code, documents, Git/PR text). Use ASCII `-` even when quoting;
   represent the code point by escape when code must detect it. Replace it
-  only in changed agent-authored canonical text; keep borrowed excerpts and fixtures, start no
-  broad cleanup, and fix generated copies at their source. Details: `.agents/standards/formatting.md`.
+  only in changed agent-authored canonical text. Exceptions: `.agents/standards/formatting.md`.
 - `AV-VENTURE-001` [`P0`]: Before substantive work, run `python3 scripts/venture.py --root .
   context`; stop on failure. If undefined, first load
   `.agents/ai-venture/skills/venture-discovery/SKILL.md`; human motives and Goals never come from

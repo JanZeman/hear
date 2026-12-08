@@ -14,6 +14,7 @@ skills remain in `.agents/skills/`; never add project content here.
 | [create-worktrees-by-convention](./create-worktrees-by-convention/SKILL.md) | Explicitly create a project's declared set of worktree slots after a strict Git preflight |
 | [decision-refinement](./decision-refinement/SKILL.md) | Separate analysis from open decisions, plan them, and resolve them one at a time |
 | [executor-reviewer-loop](./executor-reviewer-loop/SKILL.md) | Run a bounded cross-vendor Executor/Reviewer review loop (a.k.a. Actor-Critic) on one task until convergence or a round cap |
+| [release-notes](./release-notes/SKILL.md) | Write or update a changelog entry for users, measured against the current public release |
 | [venture-staffing](./venture-staffing/SKILL.md) | Staff a coherent work unit with the cheapest sufficiently capable Actor and hold the write, recording, and recovery boundaries |
 | [venture-discovery](./venture-discovery/SKILL.md) | Elicit Venture intent from the responsible human before structuring Purpose, Vision, Strategy, or Goals |
 | [venture-review](./venture-review/SKILL.md) | Periodically detect internal Venture hierarchy incoherence and route human-approved repair to discovery |
