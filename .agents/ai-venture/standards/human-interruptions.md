@@ -51,9 +51,30 @@ sudo ~/scripts/server-disk-trim-setup-sudoers
 ```
 ````
 
+- Never show a human-run command outside this block, not even a one-liner in a plain `bash`
+  fence. The `Stop` hook `check-git-state-claim.py` reminds once when a shell or commit block
+  lacks the `# ~~~` lines; a code example the human does not run may then stand.
 - The `# ~~~` lines are the visible delimiter. Markdown renderers hide fence lines, so a bare
   `~~~` or a code fence alone is invisible in a terminal, while a shell comment shows everywhere
   and is harmless when the whole block is copied and pasted.
+- Always say where a command runs. Never show a bare command such as `app-deploy bc-web`: the
+  human cannot know which directory it expects. Prefer a `cd` line first, then the command
+  relative to it; a full path to the command is acceptable. The `cd` target is absolute
+  (`~/...` or `/...`): `cd ..` or `cd src` depends on where the human stands, which is the same
+  guess again.
+
+  ```bash
+  # ~~~
+  cd ~/scripts/
+  ./app-deploy bc-web
+  # ~~~
+  ```
+
+  The `Stop` hook `check-git-state-claim.py` asks once for a fix when a `# ~~~` block neither
+  opens with an absolute `cd` nor calls every command by an absolute path.
+- Name the machine only when the task involves more than one. Work on a local app needs no
+  machine; once the same task also needs a step on a server, every block says where it runs in a
+  first comment line, such as `# on Hetzner` or `# on your Mac`.
 - Never prefix a command with `!`. That runs it inside the agent's own session; the human runs
   these in their own terminal.
 - One short line before the block says what it is for and why the human, not the agent, runs it.

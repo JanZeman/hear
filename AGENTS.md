@@ -170,7 +170,8 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   findable and directly answerable; with two-plus open
   decisions load `.agents/ai-venture/skills/decision-refinement/SKILL.md` first.
   Never auto-apply permissions or weaken scope, external/destructive-action, or safety boundaries.
-  Human-run commands: one `# ~~~`-delimited code block, no `!`. Before autonomy, permission, or
+  Human-run commands: one `# ~~~`-delimited block, no `!`, absolute `cd <dir>` first or full
+  command paths; name the machine when the task spans several. Before autonomy, permission, or
   human-command work, load `.agents/ai-venture/standards/human-interruptions.md`.
 - `AV-HUMAN-002` [`P1`]: Silent success. On ai-venture failure, repair or roadmap; downstream
   agents prepare an ai-venture repair prompt. After a successful guard, defer its notices to the

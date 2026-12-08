@@ -13,6 +13,12 @@ a fence is not a prose claim: when that repository has nothing to commit (and no
 block is stale, usually because the human already committed from their own terminal, and the hook
 asks the agent to drop it instead of announcing a missing commit.
 
+It also checks every human-run `# ~~~` block (AV-HUMAN-001): a bare command such as
+`app-deploy bc-web` does not say which directory it runs from, so the block must open with an
+absolute `cd` line or call every command by a path (`~/scripts/app-deploy`). A shell or commit
+block without the `# ~~~` lines gets one reminder, since an example the human does not run may
+pass on the second stop.
+
 Usage (from the vendor's Stop hook, payload JSON on stdin):
     python3 check-git-state-claim.py claude|codex
 
@@ -91,10 +97,76 @@ BLOCK_REASON = (
     "{done}, and keep your next-step section. Do not mention this hook."
 )
 # A shown block: a `cd` line naming the root, then `git commit` inside the same fence.
+# Fences open and close at line start, so a `# ~~~` line inside a block is never a fence.
 COMMIT_BLOCK_RE = re.compile(
-    r"(```|~~~)[^\n]*\n(?P<body>.*?)(?:\1|\Z)", re.DOTALL
+    r"^[ \t]*(?P<fence>`{3,}|~{3,})[ \t]*(?P<lang>[\w-]*)[^\n]*\n(?P<body>.*?)"
+    r"(?:^[ \t]*(?P=fence)[ \t]*$|\Z)",
+    re.DOTALL | re.MULTILINE,
 )
 CD_RE = re.compile(r"^\s*cd\s+(?:\"([^\"]+)\"|'([^']+)'|(\S+))\s*$", re.MULTILINE)
+
+
+DIR_REASON = (
+    "AV-HUMAN-001: your human-run `# ~~~` block shows {command!r} without saying which absolute "
+    "directory it runs from. Show the block again with an absolute `cd ~/...` or `cd /...` line "
+    "first and the command relative to it (preferred), or with the full path to the command. Do "
+    "not mention this hook."
+)
+HUMAN_DELIM_RE = re.compile(r"^\s*# ~~~\s*$")
+ABSOLUTE_RE = re.compile(r"(?:/|~(?:/|$)|\$HOME\b|\$\{HOME\})")
+ENV_ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=\S*$")
+
+
+UNDELIMITED_REASON = (
+    "AV-HUMAN-001: your reply shows a shell code block without `# ~~~` lines. If the human is meant "
+    "to run it, show it again as one block whose first and last lines are `# ~~~`, with an absolute "
+    "`cd` first. If it is only an example the human does not run, end as you are. Do not mention "
+    "this hook."
+)
+SHELL_LANGS = {"bash", "sh", "shell", "zsh", "console", "shell-session"}
+
+
+def undelimited_shell_block(message: str) -> bool:
+    """True when a shell (or commit) block lacks the `# ~~~` delimiters of a human-run block."""
+    for fence in COMMIT_BLOCK_RE.finditer(message or ""):
+        body = fence.group("body")
+        if not body.strip() or any(HUMAN_DELIM_RE.match(line) for line in body.splitlines()):
+            continue
+        if fence.group("lang").lower() in SHELL_LANGS or re.search(r"\bgit\s+commit\b", body):
+            return True
+    return False
+
+
+def bare_command(message: str) -> str | None:
+    """Return the first command of a `# ~~~` block that names no directory, else None."""
+    for fence in COMMIT_BLOCK_RE.finditer(message or ""):
+        lines = fence.group("body").splitlines()
+        marks = [i for i, line in enumerate(lines) if HUMAN_DELIM_RE.match(line)]
+        if len(marks) < 2:
+            continue
+        commands, continued = [], False
+        for line in lines[marks[0] + 1 : marks[-1]]:
+            text = line.strip()
+            if continued:
+                continued = text.endswith("\\")
+                continue
+            continued = text.endswith("\\")
+            if text and not text.startswith("#"):
+                commands.append(text)
+        if not commands:
+            continue
+        cd = re.match(r"cd(?=\s|$)(?:\s+[\"']?(?P<dir>[^\s\"']*))?", commands[0])
+        if cd:
+            if not ABSOLUTE_RE.match(cd.group("dir") or ""):
+                return commands[0]
+            continue
+        for command in commands:
+            words = command.split()
+            while words and (words[0] == "sudo" or ENV_ASSIGN_RE.match(words[0])):
+                words.pop(0)
+            if words and not ABSOLUTE_RE.match(words[0].strip("\"'")):
+                return command
+    return None
 
 
 def _git(root: str, *args: str) -> str | None:
@@ -246,15 +318,18 @@ def decide(payload: dict) -> str | None:
     message = payload.get("last_assistant_message")
     if not isinstance(message, str):
         message = last_assistant_text(transcript)
+    command = bare_command(message)
+    if command:
+        return DIR_REASON.format(command=command)
     stale = stale_commit_block(message)
     if stale:
         return stale
     phrase = find_claim(message)
-    if not phrase:
-        return None
-    if fresh_check_ran(transcript):
-        return None
-    return REASON.format(phrase=phrase)
+    if phrase and not fresh_check_ran(transcript):
+        return REASON.format(phrase=phrase)
+    if undelimited_shell_block(message):
+        return UNDELIMITED_REASON
+    return None
 
 
 def main(argv: list[str]) -> int:

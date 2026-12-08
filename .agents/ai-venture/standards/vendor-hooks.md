@@ -167,7 +167,9 @@ already requires, rather than assuming parity with Claude Code and Codex.
   for something that must react to the agent's own outgoing message, and always let a turn with
   `stop_hook_active` set end, so a hook bug can cost at most one extra continuation. Built as
   `check-git-state-claim.py` (`AV-GIT-003`): one shared script for both vendors, blocking once when
-  the message states Git state without a fresh read-only Git check in the same turn.
+  the message states Git state without a fresh read-only Git check in the same turn, or shows a
+  `# ~~~` block with a command that does not say its directory, or a shell block without the
+  `# ~~~` lines (`AV-HUMAN-001`).
 
   `check-response-board.py` (`AV-RESPONSE-001`, `AV-SESSION-002`) uses the same shape for the
   banner and Board.
