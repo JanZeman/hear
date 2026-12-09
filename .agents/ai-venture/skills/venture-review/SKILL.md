@@ -12,7 +12,7 @@ do not invent motives, rewrite human intent, or turn a clean review into routine
 
 - `venture-discovery` elicits or repairs Identity, Purpose, Vision, Strategy, and Goals with the
   responsible human. This skill only detects possible incoherence and proposes what to revisit.
-- `av-quality-check` judges the Agent Base/downstream relationship and its registered quality
+- `av-quality-check` judges the ai-venture/downstream relationship and its registered quality
   conditions. This skill judges the downstream Venture's own hierarchy.
 - `venture-wiki-sync` publishes the Venture page to the wiki. This skill reads
   repository-authoritative content and performs no wiki operation.

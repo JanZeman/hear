@@ -100,10 +100,10 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-DESIGN-001` [`P1`]: Before material implementation with a distinct design, external write,
   or lasting public artifact, first load `.agents/ai-venture/standards/documentation.md`, then
   present facts, principle, scope, and tradeoffs and await explicit approval; request sequence is
-  not approval. Once approved, complete coherent work through ordinary investigation, edits,
-  checks, and fixes. Do not return for progress narration; stop only for an unapproved irreversible
-  or external action, missing authority or essential domain knowledge, a materially different valid
-  choice, or a technical blocker after reasonable repair.
+  not approval. Once approved, complete coherent work through investigation, edits, checks, and
+  fixes; stop only for an unapproved irreversible or external action, missing authority or
+  essential domain knowledge, a materially different valid choice, or a technical blocker after
+  reasonable repair.
 - `AV-SAFE-001` [`P1`]: Never print, log, or send a secret value, and never override an
   explicit instruction to keep one out of git. Before handling a credential, load
   `.agents/ai-venture/standards/secrets.md` unconditionally; inconclusive privacy
@@ -124,7 +124,7 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-GIT-003` [`P1`]: Before stating any repository's or worktree's Git state (committed, pushed,
   clean, branch, ahead or behind), re-read it with read-only Git after your last action this
   turn. Verify: Stop hook `check-git-state-claim.py`. Details: `.agents/ai-venture/standards/git.md`.
-- `AV-SYNC-001` [`P1`]: "Update AV", "sync AV", or `av-update.sh` means load
+- `AV-SYNC-001` [`P1`]: "Update AV", "sync AV", `av-update.sh`, or other sync work means load
   `.agents/ai-venture/skills/ai-venture-sync/SKILL.md` before acting. Bare "AV" does not trigger
   it. Old name AB: understand, never write.
 - `AV-QUALITY-001` [`P1`]: "AV check", "check AV", or an equivalent in any language means load
@@ -156,15 +156,14 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-ROADMAP-002` [`P0`]: When done is met, mark in-scope items `Done` or `Archived` and move
   their rows from the catalog into `.agents/roadmap/_ROADMAP_HISTORY.md`. Report evidence and
   hesitation, invite correction, then hand off commit/push without a separate closure-approval
-  turn. Details: `.agents/ai-venture/standards/roadmap-workflow.md`.
+  turn.
 - `AV-ROADMAP-005` [`P1`]: Propose `Idea`/`Open` for corrections or lessons; record and implement.
   A correction held only in tool memory is one the next session never sees (`DOC-001`).
-  Details: `.agents/ai-venture/standards/roadmap-workflow.md`.
 - `AV-FIX-001` [`P1`]: Fix bugs and log it in `.agents/fixes/`; search before coding. Roadmap is
   for broader lessons.
   Details: `.agents/ai-venture/standards/fix-log.md`.
 - `AV-REF-001` [`P2`]: Resolve a purely numeric roadmap or migration reference with its full title
-  before using shorthand for it. Details: `.agents/ai-venture/standards/roadmap-workflow.md`.
+  before using shorthand for it.
 - `AV-HUMAN-001` [`P1`]: Ask only what you cannot check: read the state yourself first (files,
   config, cron, services, Git), including work reported done. Keep every question
   findable and directly answerable; with two-plus open
@@ -178,8 +177,10 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   end of the first completed response unless an owning rule makes one a stop or approval gate; no
   continuation prompt. A notice does not authorize its named action. Details:
   `.agents/ai-venture/standards/human-interruptions.md`.
-- `AV-UPDATE-001` [`P0`]: Before sync work, first load
-  `.agents/ai-venture/skills/ai-venture-sync/SKILL.md`. During an ai-venture update/migration,
+- `AV-PREVIEW-001` [`P1`]: Before sharing a visual preview, load
+  `.agents/ai-venture/standards/visual-preview.md`; share a one-click link the human can open and
+  you saw render, never a `file://` link or bare path.
+- `AV-UPDATE-001` [`P0`]: During an ai-venture update/migration,
   never guess ambiguous target, state, or action. Stop that scope and state missing evidence or
   prepare a repair prompt.
 - `AV-UPDATE-002` [`P0`]: Update ai-venture only on an explicit human `Update AV` or fleet
@@ -193,8 +194,7 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-COST-001` [`P1`]: When the session-start cost check lists the model you are running on as
   expensive, say so in one first-response line, before the work: name the model, the ratio
   the check prints, and whether you judge a cheaper one sufficient for this task. The ratio is a
-  price, never a claim about capability. Never refuse, never ask permission: the human decides. No
-  ladder configured means no check and no line.
+  price, never a claim about capability. Never refuse, never ask permission: the human decides.
 - `AV-RESEARCH-001` [`P1`]: Before building a new mechanism, search for prior art -- upstream,
   published practice, or existing code here -- and adopt or adapt it; build new only when none fits.
 - `AV-RELNOTES-001` [`P1`]: Before writing release notes or a changelog, load
@@ -216,7 +216,7 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   and authority. By default it is a `COORDINATOR` in
   `MANAGEMENT`: it stewards the Roadmap, selects each phase's Lead and Consulted Departments, and
   proposes WORKER staffing. Launch a WORKER only after explicit human approval. An assigned WORKER
-  states its assigned ROLE, DEPARTMENT, and optional POSITION. Name the MODEL and effort you know;
+  states its ROLE, DEPARTMENT, and optional POSITION. Name the MODEL and effort you know;
   `unknown` only when genuinely unknown, never guessed. A tool result, partial check, or routine
   repair is not an answer boundary: return only at a terminal result or a real human boundary.
   Verify: Stop hook `check-response-board.py`. Details:
@@ -227,7 +227,7 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-CONTEXT-001` [`P1`]: Before changing automatically supplied agent context, load
   `.agents/ai-venture/skills/context-budgeting/SKILL.md`; preserve behavior before reducing words.
 - `AV-STYLE-001` [`P1`]: Never emit Unicode U+2014 in any agent-authored text or file
-  (chat, correspondence, code, documents, Git/PR text). Use ASCII `-` even when quoting;
+  (chat and Git/PR text included). Use ASCII `-` even when quoting;
   represent the code point by escape when code must detect it. Replace it
   only in changed agent-authored canonical text. Exceptions: `.agents/standards/formatting.md`.
 - `AV-VENTURE-001` [`P0`]: Before substantive work, run `python3 scripts/venture.py --root .

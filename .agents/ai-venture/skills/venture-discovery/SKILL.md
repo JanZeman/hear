@@ -16,7 +16,7 @@ why the human began, what makes the work worthwhile, or what they want it to bec
 - Do not reopen already approved context automatically. Use this skill again when the human asks or
   when a material contradiction makes the existing context uncertain.
 - `venture-review` detects those contradictions on a cadence and hands proposed repairs here;
-  `av-quality-check` judges the Agent Base/downstream relationship, not internal Venture intent.
+  `av-quality-check` judges the ai-venture/downstream relationship, not internal Venture intent.
 
 ## Conversation
 

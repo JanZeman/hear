@@ -879,7 +879,7 @@ def print_check(vendors: list[str], repo: Path) -> int:
         selection = vendors[0] if len(vendors) == 1 else "all"
         print(f"  Run: bash vendor.sh --{selection}")
         print("  The helper repeats the audit, requests explicit consent, creates backups,")
-        print("  applies only Agent Base-owned settings, and reports remaining MANUAL steps.")
+        print("  applies only ai-venture-owned settings, and reports remaining MANUAL steps.")
     else:
         print("  No install approval is needed: give the human these exact MANUAL steps now,")
         print("  with the reason for each. Do not ask whether the agent should perform UI work.")

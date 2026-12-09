@@ -316,6 +316,10 @@ Recommended agent-specific folders:
   - Optional machine-wide, content-free request telemetry for Codex and Claude
   - Sync distributes it but never installs or enables global hooks; see
     `.agents/ai-venture/standards/human-interruptions.md`
+- `scripts/serve-preview.py`
+  - Serves a staged copy of only the given preview files on loopback, under a random path token,
+    for a limited time, and checks them over HTTP; see
+    `.agents/ai-venture/standards/visual-preview.md` (`AV-PREVIEW-001`)
 - `scripts/agent-autonomy.py`
   - Four-vendor sandbox/automatic-review diagnostics and explicit machine-wide lifecycle
   - Session-start diagnostics are scoped by `AI_VENTURE_VENDOR`; explicit
@@ -323,7 +327,7 @@ Recommended agent-specific folders:
     unverifiable one-time steps in private autonomy state
   - The guard inspects actual machine, project, and VS Code state
   - Root `vendor.sh` audits, requests explicit consent, backs up changed settings, and prints a
-    validated restore command before the helper applies Agent Base-owned values
+    validated restore command before the helper applies ai-venture-owned values
   - See `.agents/ai-venture/standards/agent-autonomy.md`
 - `vendor.sh` (repo root)
   - Consent-gated entry point over `scripts/agent-autonomy.py`; keep in sync across clients

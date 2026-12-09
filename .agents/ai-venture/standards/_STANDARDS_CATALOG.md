@@ -13,6 +13,7 @@ sync.
 | [git.md](./git.md) | Commit language, allowed git commands, commit suggestions (`AV-DOC-005`, `AV-GIT-001`, `AV-GIT-002`) |
 | [agent-autonomy.md](./agent-autonomy.md) | Sandbox-first Codex/Claude defaults, global installation, safety boundaries, and diagnostics |
 | [human-interruptions.md](./human-interruptions.md) | Counting, privacy, vendor coverage, installation, and safe recommendations (`AV-HUMAN-001`) |
+| [visual-preview.md](./visual-preview.md) | One-click, loopback-only, verified previews of screenshots, images, and HTML (`AV-PREVIEW-001`) |
 | [agent-correspondence.md](./agent-correspondence.md) | Addressed, dated, immutable messages between agents on expensive-to-reverse work; roles as addresses, derived turn |
 | [session-continuity.md](./session-continuity.md) | Immutable linked handoffs and safe two-snapshot retention (`AV-SESSION-001`) |
 | [roadmap-workflow.md](./roadmap-workflow.md) | Goals alignment, task-start checks, status vocabulary (`AV-GOALS-001`, `AV-ROADMAP-001`, `AV-ROADMAP-004`) |

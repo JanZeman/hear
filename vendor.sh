@@ -22,7 +22,7 @@ Usage:
 
 The default action audits the selected vendor first. If managed settings need to
 change, the command shows the proposal and accepts only an explicit `yes` before
-creating timestamped backups and applying Agent Base-owned values.
+creating timestamped backups and applying ai-venture-owned values.
 USAGE
 }
 
@@ -159,7 +159,7 @@ if [[ $status -ne 1 ]]; then
 fi
 
 echo
-echo "Proposal: apply only the Agent Base-owned values listed above."
+echo "Proposal: apply only the ai-venture-owned values listed above."
 echo "Every existing settings file that changes will be backed up first."
 confirm "Apply this proposal for $vendor?" || exit 0
 python3 "$AUTONOMY_SCRIPT" install \

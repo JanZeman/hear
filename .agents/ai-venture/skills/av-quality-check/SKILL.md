@@ -8,7 +8,7 @@ description: Review this repository against the ai-venture quality conditions, i
 Read `.agents/ai-venture/standards/av-quality.md` first; it owns the conditions, their IDs, and
 their severities. This procedure works through them and reports. It changes nothing on its own.
 
-This skill judges the Agent Base/downstream relationship. It does not audit whether Purpose,
+This skill judges the ai-venture/downstream relationship. It does not audit whether Purpose,
 Vision, Strategy, and Goals remain internally coherent; `venture-review` owns that periodic check,
 while `venture-discovery` owns any human-approved repair to Venture intent.
 
