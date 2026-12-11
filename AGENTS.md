@@ -157,8 +157,8 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   their rows from the catalog into `.agents/roadmap/_ROADMAP_HISTORY.md`. Report evidence and
   hesitation, invite correction, then hand off commit/push without a separate closure-approval
   turn.
-- `AV-ROADMAP-005` [`P1`]: Propose `Idea`/`Open` for corrections or lessons; record and implement.
-  A correction held only in tool memory is one the next session never sees (`DOC-001`).
+- `AV-ROADMAP-005` [`P1`]: Propose `Idea`/`Open` for corrections or lessons; record them in files
+  (`DOC-001`) and implement.
 - `AV-FIX-001` [`P1`]: Fix bugs and log it in `.agents/fixes/`; search before coding. Roadmap is
   for broader lessons.
   Details: `.agents/ai-venture/standards/fix-log.md`.
@@ -190,7 +190,7 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   change scope, authority, safety, or outcome; state the interpretation. A bare `k` runs the
   immediately preceding next step without announcing confirmation; a bare `r` runs
   `python3 scripts/correspondence-turn.py --as <the DEPARTMENT you hold>` and reacts to the message it names,
-  or reports plainly that there is none. Ignore case and a trailing full stop: dictation adds them.
+  or reports plainly that there is none. Ignore case and a trailing full stop.
 - `AV-COST-001` [`P1`]: When the session-start cost check lists the model you are running on as
   expensive, say so in one first-response line, before the work: name the model, the ratio
   the check prints, and whether you judge a cheaper one sufficient for this task. The ratio is a
@@ -200,7 +200,9 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-RELNOTES-001` [`P1`]: Before writing release notes or a changelog, load
   `.agents/ai-venture/skills/release-notes/SKILL.md`.
 - `AV-RULE-SYNTAX-001` [`P1`]: Before writing or editing any rule, load
-  `.agents/ai-venture/standards/rule-writing.md` first.
+  `.agents/ai-venture/standards/rule-writing.md`. Before creating one, check whether it could hold
+  in any repository; unless clearly project-specific, file an ai-venture request
+  (`AV-REQUEST-001`) instead.
 - `AV-REQUEST-001` [`P1`]: An ai-venture gap or defect is a request, not a workaround: record it
   under `.agents/requests/`, never in `_sub/ai-venture`. Details:
   `.agents/requests/_REQUESTS_CATALOG.md`.
@@ -222,12 +224,12 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
   Verify: Stop hook `check-response-board.py`. Details:
   `.agents/ai-venture/standards/venture-staffing.md`.
 - `AV-RESPONSE-002` [`P1`]: Often and short beats once and long: one point per response (or a few
-  trivial related ones), finished before the next; open points and detour return topics go in a
-  `QUEUE:` line before `NEXT`.
+  trivial related ones), finished before the next; open points go once in a numbered task queue,
+  blank line, then `NEXT`.
 - `AV-CONTEXT-001` [`P1`]: Before changing automatically supplied agent context, load
   `.agents/ai-venture/skills/context-budgeting/SKILL.md`; preserve behavior before reducing words.
-- `AV-STYLE-001` [`P1`]: Never emit Unicode U+2014 in any agent-authored text or file
-  (chat and Git/PR text included). Use ASCII `-` even when quoting;
+- `AV-STYLE-001` [`P1`]: Never emit Unicode U+2014 in any agent-authored text or file.
+  Use ASCII `-` even when quoting;
   represent the code point by escape when code must detect it. Replace it
   only in changed agent-authored canonical text. Exceptions: `.agents/standards/formatting.md`.
 - `AV-VENTURE-001` [`P0`]: Before substantive work, run `python3 scripts/venture.py --root .

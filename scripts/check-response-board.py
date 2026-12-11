@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check-response-board.py - Stop hook enforcing AV-RESPONSE-001 and AV-SESSION-002.
+"""check-response-board.py - Stop hook enforcing AV-RESPONSE-001/002 and AV-SESSION-002.
 
 A rule stated only in prose loses to the task at hand: an agent absorbed in its work forgets the
 session banner and the AI-venture Board, and nothing notices. This hook reacts to the agent's own
@@ -7,7 +7,9 @@ outgoing message. It blocks the stop once when
 
   - the message lacks the Board (the `AI-VENTURE` header with ROLE, LEAD DEPARTMENT, MODEL and
     ELAPSED, a `Summary:` line, and the `NEXT` block), or
-  - it is the session's first assistant message and does not begin with the banner.
+  - it is the session's first assistant message and does not begin with the banner, or
+  - it breaks the task queue shape of AV-RESPONSE-002: a legacy one-line `QUEUE:` (the numbered
+    task queue replaced it, and agents printed both) or no blank line before the `NEXT` block.
 
 Usage (from the vendor's Stop hook, payload JSON on stdin):
     python3 check-response-board.py claude|codex
@@ -49,6 +51,35 @@ REASON = (
     "complete with the missing part, in the conversation's language, without other changes. Do not "
     "mention this hook."
 )
+
+
+LEGACY_QUEUE = re.compile(r"^\s*QUEUE:", re.MULTILINE)
+NEXT_LINE = re.compile(r"^\s*\+--\s*NEXT\b")
+
+QUEUE_REASON = (
+    "AV-RESPONSE-002: {problem}. Open points go once in a numbered task queue (heading in the "
+    "reply's language, e.g. `Task queue:` or `Fronta úkolů:`), then one blank line, then the NEXT "
+    "block; no one-line `QUEUE:`. See .agents/ai-venture/standards/venture-staffing.md. Resend the "
+    "reply with only that fixed, without other changes. Do not mention this hook."
+)
+
+
+def queue_problems(message: str) -> list[str]:
+    """Shape problems of the task queue and the line before NEXT; empty when the reply is fine."""
+    problems = []
+    if LEGACY_QUEUE.search(message):
+        problems.append("the reply has a legacy `QUEUE:` line")
+    lines = message.splitlines()
+    for index, line in enumerate(lines):
+        if not NEXT_LINE.match(line):
+            continue
+        before = index - 1
+        if before >= 0 and lines[before].strip().startswith("```"):
+            before -= 1
+        if before >= 0 and lines[before].strip():
+            problems.append("the NEXT block has no blank line before it")
+        break
+    return problems
 
 
 def _banner_line() -> str | None:
@@ -136,9 +167,12 @@ def decide(payload: dict) -> str | None:
     if not message.strip():
         return None
     missing = missing_parts(message, is_first_response(transcript, message))
-    if not missing:
-        return None
-    return REASON.format(missing=", ".join(missing))
+    if missing:
+        return REASON.format(missing=", ".join(missing))
+    problems = queue_problems(message)
+    if problems:
+        return QUEUE_REASON.format(problem="; ".join(problems))
+    return None
 
 
 def main(argv: list[str]) -> int:

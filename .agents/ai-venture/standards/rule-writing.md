@@ -7,6 +7,26 @@ them separately (`AV-RESEARCH-001`).
 
 **Audience**: human contributors and coding agents.
 
+## Before the process: scope
+
+`AV-RULE-SYNTAX-001` owns this gate. Before creating a rule, decide where it belongs. The question
+is whether the behavior could hold in any repository, not whether this repository happens to be
+the one that needs it today.
+
+- **Clearly project-specific** (it names this project's product, domain, people, infrastructure,
+  or a convention the human chose only here): write it locally and continue with the process below.
+- **Could hold elsewhere, even possibly**: do not write it as a local rule. File an ai-venture
+  request under `.agents/requests/` (`AV-REQUEST-001`) that states the observed need, the proposed
+  rule, and this repository's evidence. ai-venture genericizes it and distributes it to every
+  client; if it turns out project-specific after all, it comes back `Downstream-only` and is
+  written locally then. When the gap blocks current work, fill in the request's `Blocks` field.
+- **Unsure**: treat it as could-hold-elsewhere. A request that is refused costs one triage; a
+  generic rule written locally stays invisible to every other repository.
+
+The same test applies to a rule encoded in a project standard, skill, or vendor adapter. In
+ai-venture itself, the agent is the ai-venture agent: a generic rule goes into `template/AGENTS.md`
+per `TMPL-005`, and only root-specific behavior stays in the root `AGENTS.md`.
+
 ## The process
 
 For every rule, work through these steps in order. CLASSIFY and ACTIVATE apply to each clause the

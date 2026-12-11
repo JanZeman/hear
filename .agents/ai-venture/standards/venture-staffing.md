@@ -78,7 +78,8 @@ When the outgoing message lacks any Board part (header, `ROLE`, `LEAD DEPARTMENT
 `ELAPSED`, `Summary:`, `NEXT`), or the session's first message lacks the banner, it blocks the stop
 once and asks for the complete reply. It fires at most once per stop (`stop_hook_active`), leaves a
 dispatched WORKER (staffing contract in the environment) alone, and always exits 0. It checks the
-presence of each part, not the truth of `ELAPSED`.
+presence of each part, not the truth of `ELAPSED`. It also blocks once for a legacy `QUEUE:` line
+or a `NEXT` block without a blank line before it (`AV-RESPONSE-002`).
 
 The answer ends with the matching next-step block:
 
@@ -102,11 +103,21 @@ answer with many points buries them.
   When a topic is finished it comes off the stack, and the agent says which topic it returns to
   and how many points remain there. More than two or three levels deep, the agent proposes moving
   the lowest topic to the roadmap.
-- **The `QUEUE:` line** stands just before `NEXT` whenever points remain. It names topics and
-  counts only, current topic first, then the topics below it:
+- **The task queue** stands just before `NEXT` whenever points remain, separated from it by one
+  blank line. It is a heading in the reply's language (`Task queue:` in English, `Fronta úkolů:`
+  in Czech) and a numbered list, one short line per point or topic, current one first, then the
+  rest in the order they will be worked. It appears exactly once per response: no second summary
+  of open points elsewhere, and no legacy one-line `QUEUE:` form.
 
 ```text
-QUEUE: slot naming (2 left) < wiki migration (6 left)
+Task queue:
+1. Privacy policy for GA: commit (now), then staging, test, production.
+2. Wiki: how to update Node applications.
+3. Roadmap 140: measurement, revisit later.
+
++-- NEXT -----------------------------------------+
+| Say "kk": I run the commit above, then deploy.  |
++-------------------------------------------------+
 ```
 
 ## Order of decision
