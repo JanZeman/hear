@@ -51,9 +51,12 @@ route, `cheap` is the shipped `av-low-helper`, `parent` is the session already r
 
 ## Session introduction
 
-Every user-visible response carries the AI-venture Board. It is deliberately a small ASCII
-structure, not a decorative substitute for the answer: it makes the SESSION's temporary ROLE and
-the current outcome owner visible before the prose.
+The AI-venture Board header is deliberately a small ASCII structure, not a decorative substitute
+for the answer: it makes the SESSION's temporary ROLE and the current outcome owner visible before
+the prose. It opens the session's first response and comes back only when something it shows
+changes: ROLE, LEAD DEPARTMENT, or MODEL (including effort). An ordinary reply leaves it out, so
+an unchanged header never repeats. Every response, with or without the header, still carries
+`Summary:` and ends with the `NEXT` block.
 
 ```text
 +-- AI-VENTURE ----------------------------------+
@@ -70,13 +73,14 @@ consults only materially affected Departments, and may propose WORKERS. The huma
 launch of every new WORKER. A dispatched SESSION states its assigned ROLE, DEPARTMENT, and optional
 POSITION instead; it does not become a Department owner or coordinate further staffing.
 
-`ELAPSED` is measured from the first action of the turn: record the start then and subtract it
+`ELAPSED`, shown whenever the header is, is measured from the first action of the turn: record the start then and subtract it
 before returning; recheck a complex result that shows only seconds.
 
 **Enforcement**: `scripts/check-response-board.py` runs as a `Stop` hook for Claude Code and Codex.
-When the outgoing message lacks any Board part (header, `ROLE`, `LEAD DEPARTMENT`, `MODEL`,
-`ELAPSED`, `Summary:`, `NEXT`), or the session's first message lacks the banner, it blocks the stop
-once and asks for the complete reply. It fires at most once per stop (`stop_hook_active`), leaves a
+When the outgoing message lacks `Summary:` or `NEXT`, the session's first message lacks the banner
+or the header, or a header lacks `ROLE`, `LEAD DEPARTMENT`, `MODEL`, or `ELAPSED`, it blocks the
+stop once and asks for the complete reply. It also blocks once when a later header repeats the
+ROLE, LEAD DEPARTMENT, and MODEL of the session's previous header unchanged, and asks to drop it. It fires at most once per stop (`stop_hook_active`), leaves a
 dispatched WORKER (staffing contract in the environment) alone, and always exits 0. It checks the
 presence of each part, not the truth of `ELAPSED`. It also blocks once for a legacy `QUEUE:` line
 or a `NEXT` block without a blank line before it (`AV-RESPONSE-002`).

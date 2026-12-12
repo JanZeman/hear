@@ -212,17 +212,16 @@ Full detail: [`.agents/standards/architecture.md`](.agents/standards/architectur
 - `AV-SESSION-002` [`P1`]: Before the first user-visible response of each session, read
   `.agents/ai-venture/banner.txt` and `AI_VENTURE_VERSION`; begin with its exact bytes in a fenced
   `text` block, replacing only `<version>`.
-- `AV-RESPONSE-001` [`P1`]: In every response, return the AI-venture Board: an ASCII header with
-  full `ROLE`, `LEAD DEPARTMENT`, `MODEL`, and `ELAPSED`, then `Summary:` and an ASCII `NEXT`
-  block. In the first response, after the banner, introduce the SESSION's purpose, responsibilities,
-  and authority. By default it is a `COORDINATOR` in
-  `MANAGEMENT`: it stewards the Roadmap, selects each phase's Lead and Consulted Departments, and
-  proposes WORKER staffing. Launch a WORKER only after explicit human approval. An assigned WORKER
-  states its ROLE, DEPARTMENT, and optional POSITION. Name the MODEL and effort you know;
-  `unknown` only when genuinely unknown, never guessed. A tool result, partial check, or routine
-  repair is not an answer boundary: return only at a terminal result or a real human boundary.
-  Verify: Stop hook `check-response-board.py`. Details:
-  `.agents/ai-venture/standards/venture-staffing.md`.
+- `AV-RESPONSE-001` [`P1`]: Every response ends with `Summary:` and an ASCII `NEXT` block. The
+  AI-venture Board header (full `ROLE`, `LEAD DEPARTMENT`, `MODEL`, `ELAPSED`) opens the first
+  response, then returns only when ROLE, DEPARTMENT, or MODEL changes. After it, the first response
+  introduces the SESSION's purpose, responsibilities, and authority. By default it is a
+  `COORDINATOR` in `MANAGEMENT`: it stewards the Roadmap, selects each phase's Lead and Consulted
+  Departments, and proposes WORKER staffing. Launch a WORKER only after explicit human approval. An
+  assigned WORKER states its ROLE, DEPARTMENT, and optional POSITION. Name the known MODEL and
+  effort, else `unknown`; never guess. A tool result, partial check, or routine repair is not an
+  answer boundary: return only at a terminal result or a real human boundary. Verify:
+  `check-response-board.py`. Details: `.agents/ai-venture/standards/venture-staffing.md`.
 - `AV-RESPONSE-002` [`P1`]: Often and short beats once and long: one point per response (or a few
   trivial related ones), finished before the next; open points go once in a numbered task queue,
   blank line, then `NEXT`.

@@ -5,9 +5,11 @@ A rule stated only in prose loses to the task at hand: an agent absorbed in its 
 session banner and the AI-venture Board, and nothing notices. This hook reacts to the agent's own
 outgoing message. It blocks the stop once when
 
-  - the message lacks the Board (the `AI-VENTURE` header with ROLE, LEAD DEPARTMENT, MODEL and
-    ELAPSED, a `Summary:` line, and the `NEXT` block), or
-  - it is the session's first assistant message and does not begin with the banner, or
+  - the message lacks a `Summary:` line or the `NEXT` block, or
+  - it is the session's first assistant message and lacks the banner or the `AI-VENTURE` header, or
+  - it carries a header without ROLE, LEAD DEPARTMENT, MODEL or ELAPSED, or
+  - a later header repeats the previous header's ROLE, LEAD DEPARTMENT and MODEL unchanged: the
+    header returns only when one of those changes, never on an ordinary reply, or
   - it breaks the task queue shape of AV-RESPONSE-002: a legacy one-line `QUEUE:` (the numbered
     task queue replaced it, and agents printed both) or no blank line before the `NEXT` block.
 
@@ -33,23 +35,39 @@ from pathlib import Path
 ENVIRONMENT_KEY = "AV_STAFFING_CONTEXT"
 BANNER = Path(__file__).resolve().parents[1] / ".agents" / "ai-venture" / "banner.txt"
 
-BOARD_PARTS = {
-    "the `AI-VENTURE` Board header": re.compile(r"\+--\s*AI-VENTURE\b"),
+HEADER = re.compile(r"\+--\s*AI-VENTURE\b")
+HEADER_PARTS = {
     "`ROLE:`": re.compile(r"\bROLE:"),
     "`LEAD DEPARTMENT:`": re.compile(r"\bLEAD DEPARTMENT:"),
     "`MODEL:`": re.compile(r"\bMODEL:"),
     "`ELAPSED:`": re.compile(r"\bELAPSED:"),
+}
+ALWAYS_PARTS = {
     "`Summary:`": re.compile(r"\bSummary:"),
     "the `NEXT` block": re.compile(r"\+--\s*NEXT\b"),
 }
+IDENTITY_FIELDS = {
+    "ROLE": re.compile(r"\bROLE:\s*([^|\n]*)"),
+    "LEAD DEPARTMENT": re.compile(r"\bLEAD DEPARTMENT:\s*([^|\n]*)"),
+    "MODEL": re.compile(r"\bMODEL:\s*([^|\n]*)"),
+}
 
 REASON = (
-    "AV-RESPONSE-001 / AV-SESSION-002: your reply is missing {missing}. Every response carries the "
-    "AI-venture Board (ASCII header with ROLE, LEAD DEPARTMENT, MODEL, ELAPSED; then `Summary:`; "
-    "then the ASCII NEXT block), and the session's first response begins with the banner. Read "
+    "AV-RESPONSE-001 / AV-SESSION-002: your reply is missing {missing}. Every response carries "
+    "`Summary:` and ends with the ASCII NEXT block; the session's first response begins with the "
+    "banner and the AI-venture Board header (ROLE, LEAD DEPARTMENT, MODEL, ELAPSED), and any later "
+    "header is complete too. Read "
     ".agents/ai-venture/standards/venture-staffing.md for the exact shapes, then resend the reply "
     "complete with the missing part, in the conversation's language, without other changes. Do not "
     "mention this hook."
+)
+
+
+REPEAT_REASON = (
+    "AV-RESPONSE-001: your reply repeats the AI-venture Board header with the same ROLE, LEAD "
+    "DEPARTMENT and MODEL as the previous one. The header returns only when one of those changes. "
+    "Resend the reply without the header box, keeping `Summary:` and the NEXT block, without other "
+    "changes. Do not mention this hook."
 )
 
 
@@ -148,12 +166,45 @@ def is_first_response(transcript: list[dict], message: str) -> bool:
 
 
 def missing_parts(message: str, first: bool) -> list[str]:
-    missing = [name for name, pattern in BOARD_PARTS.items() if not pattern.search(message)]
+    missing = []
+    has_header = bool(HEADER.search(message))
+    if first and not has_header:
+        missing.append("the `AI-VENTURE` Board header")
+    if has_header:
+        missing += [name for name, pattern in HEADER_PARTS.items() if not pattern.search(message)]
+    missing += [name for name, pattern in ALWAYS_PARTS.items() if not pattern.search(message)]
     if first:
         banner = _banner_line()
         if banner and banner not in message:
             missing.insert(0, "the session banner (AV-SESSION-002)")
     return missing
+
+
+def header_identity(text: str) -> tuple[str, ...] | None:
+    """ROLE, LEAD DEPARTMENT and MODEL of the text's first header; None when it has no header."""
+    match = HEADER.search(text)
+    if not match:
+        return None
+    box = text[match.start():]
+    values = []
+    for pattern in IDENTITY_FIELDS.values():
+        found = pattern.search(box)
+        values.append(" ".join(found.group(1).split()).lower() if found else "")
+    return tuple(values)
+
+
+def repeats_previous_header(transcript: list[dict], message: str) -> bool:
+    """True when the message's header shows the same identity as the latest earlier header."""
+    current = header_identity(message)
+    if current is None:
+        return False
+    texts = [t for entry in transcript for t in _assistant_texts(entry) if t.strip()]
+    earlier = [t for t in texts if t.strip() != message.strip()]
+    for text in reversed(earlier):
+        previous = header_identity(text)
+        if previous is not None:
+            return previous == current
+    return False
 
 
 def decide(payload: dict) -> str | None:
@@ -166,12 +217,15 @@ def decide(payload: dict) -> str | None:
         message = texts[-1] if texts else ""
     if not message.strip():
         return None
-    missing = missing_parts(message, is_first_response(transcript, message))
+    first = is_first_response(transcript, message)
+    missing = missing_parts(message, first)
     if missing:
         return REASON.format(missing=", ".join(missing))
     problems = queue_problems(message)
     if problems:
         return QUEUE_REASON.format(problem="; ".join(problems))
+    if not first and repeats_previous_header(transcript, message):
+        return REPEAT_REASON
     return None
 
 
