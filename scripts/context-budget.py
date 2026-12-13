@@ -64,7 +64,15 @@ def main() -> int:
     primary_name, primary_path = vendor_primary.get(
         args.vendor, ("Native AGENTS.md", root / "AGENTS.md")
     )
-    primary_words = word_count(primary_path.read_text(encoding="utf-8"))
+    primary_text = primary_path.read_text(encoding="utf-8")
+    primary_words = word_count(primary_text)
+    # A CLAUDE.md that imports AGENTS.md (`@AGENTS.md` on its own line) makes Claude Code load the
+    # file natively, and the guard then skips its forced print, so the import is charged here.
+    agents = root / "AGENTS.md"
+    if args.vendor == "claude" and "@AGENTS.md" in (l.strip() for l in primary_text.splitlines()):
+        if agents.is_file():
+            primary_name = "CLAUDE.md adapter + imported AGENTS.md"
+            primary_words += word_count(agents.read_text(encoding="utf-8"))
 
     print("\n".join(render_report(args.vendor, primary_name, primary_words, guard_words)))
     return 0

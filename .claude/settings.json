@@ -37,23 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "STRIP=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/permission-auto-strip.sh\"; [[ -f \"$STRIP\" ]] && bash \"$STRIP\" || true"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-git-state-claim.py\"; [[ -f \"$CHECK\" ]] && python3 \"$CHECK\" claude || true"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-response-board.py\"; [[ -f \"$CHECK\" ]] && python3 \"$CHECK\" claude || true"
+            "command": "HOOK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] || HOOK=\"${CLAUDE_PROJECT_DIR}/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] && python3 \"$HOOK\" stop claude || true"
           }
         ]
       }
@@ -63,19 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-pending-migrations.sh\"; [[ -f \"$CHECK\" ]] && bash \"$CHECK\" || true"
-          },
-          {
-            "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-safe-001-reminder.sh\"; [[ -f \"$CHECK\" ]] && bash \"$CHECK\" || true"
-          },
-          {
-            "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-git-commit-format-reminder.sh\"; [[ -f \"$CHECK\" ]] && bash \"$CHECK\" || true"
-          },
-          {
-            "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-staffing-recovery.sh\"; [[ -f \"$CHECK\" ]] && bash \"$CHECK\" || true"
+            "command": "HOOK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] || HOOK=\"${CLAUDE_PROJECT_DIR}/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] && python3 \"$HOOK\" prompt claude || true"
           }
         ]
       }
@@ -86,7 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CHECK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/check-credential-repo-boundary-claude.sh\"; [[ -f \"$CHECK\" ]] && bash \"$CHECK\" || true"
+            "command": "HOOK=\"${CLAUDE_PROJECT_DIR}/_sub/ai-venture/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] || HOOK=\"${CLAUDE_PROJECT_DIR}/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] && python3 \"$HOOK\" pre-tool claude || true"
           }
         ]
       }

@@ -6,9 +6,11 @@ session banner and the AI-venture Board, and nothing notices. This hook reacts t
 outgoing message. It blocks the stop once when
 
   - the message lacks a `Summary:` line or the `NEXT` block, or
-  - it is the session's first assistant message and lacks the banner or the `AI-VENTURE` header, or
+  - it is the session's first assistant message and lacks the banner or the `AI-VENTURE` header
+    (a missing banner is the trap that shows the rules were not loaded: the agent must reload
+    them and say so in the reply), or
   - it carries a header without ROLE, LEAD DEPARTMENT, MODEL or ELAPSED, or
-  - a later header repeats the previous header's ROLE, LEAD DEPARTMENT and MODEL unchanged: the
+  - a later reply carries the banner without a changed Board header, or a later header repeats the previous header's ROLE, LEAD DEPARTMENT and MODEL unchanged: the
     header returns only when one of those changes, never on an ordinary reply, or
   - it breaks the task queue shape of AV-RESPONSE-002: a legacy one-line `QUEUE:` (the numbered
     task queue replaced it, and agents printed both) or no blank line before the `NEXT` block.
@@ -60,6 +62,26 @@ REASON = (
     ".agents/ai-venture/standards/venture-staffing.md for the exact shapes, then resend the reply "
     "complete with the missing part, in the conversation's language, without other changes. Do not "
     "mention this hook."
+)
+
+
+# The banner is the trap: only an agent that followed AGENTS.md (AV-SESSION-002 names banner.txt)
+# can open the session with it. A first reply without it is evidence that the rules were not loaded,
+# so the repair is a reload that the human can see, never a silent fix that hides the signal.
+TRAP_REASON = (
+    "AV-SESSION-002: your first reply lacks the session banner, which shows that you did not load "
+    "the ai-venture rules. Read AGENTS.md in full now. Then resend the reply as the session's first "
+    "response, opened by one line in the conversation's language saying that the ai-venture rules "
+    "were not loaded and are loaded now, followed by the banner, the Board header, and {missing}. "
+    "Do not mention this hook."
+)
+
+
+BANNER_REPEAT_REASON = (
+    "AV-SESSION-002: your reply repeats the session banner. The banner opens the session's first "
+    "response only, and returns only together with a changed Board header (ROLE, LEAD DEPARTMENT or "
+    "MODEL). Resend the reply without the banner, keeping `Summary:` and the NEXT block, without "
+    "other changes. Do not mention this hook."
 )
 
 
@@ -219,6 +241,9 @@ def decide(payload: dict) -> str | None:
         return None
     first = is_first_response(transcript, message)
     missing = missing_parts(message, first)
+    if missing and first and missing[0].startswith("the session banner"):
+        rest = [part for part in missing[1:] if "Board header" not in part]
+        return TRAP_REASON.format(missing=", ".join(rest) or "the rest of the reply unchanged")
     if missing:
         return REASON.format(missing=", ".join(missing))
     problems = queue_problems(message)
@@ -226,6 +251,8 @@ def decide(payload: dict) -> str | None:
         return QUEUE_REASON.format(problem="; ".join(problems))
     if not first and repeats_previous_header(transcript, message):
         return REPEAT_REASON
+    if not first and _banner_line() and _banner_line() in message and header_identity(message) is None:
+        return BANNER_REPEAT_REASON
     return None
 
 

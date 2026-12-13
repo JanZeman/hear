@@ -38,19 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [[ -n \"$ROOT\" && -f \"$ROOT/_sub/ai-venture/template/scripts/check-pending-migrations-codex.sh\" ]] && bash \"$ROOT/_sub/ai-venture/template/scripts/check-pending-migrations-codex.sh\" || true'"
-          },
-          {
-            "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [[ -n \"$ROOT\" && -f \"$ROOT/_sub/ai-venture/template/scripts/check-safe-001-reminder-codex.sh\" ]] && bash \"$ROOT/_sub/ai-venture/template/scripts/check-safe-001-reminder-codex.sh\" || true'"
-          },
-          {
-            "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [[ -n \"$ROOT\" && -f \"$ROOT/_sub/ai-venture/template/scripts/check-git-commit-format-reminder-codex.sh\" ]] && bash \"$ROOT/_sub/ai-venture/template/scripts/check-git-commit-format-reminder-codex.sh\" || true'"
-          },
-          {
-            "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [[ -n \"$ROOT\" && -f \"$ROOT/_sub/ai-venture/template/scripts/check-staffing-recovery-codex.sh\" ]] && bash \"$ROOT/_sub/ai-venture/template/scripts/check-staffing-recovery-codex.sh\" || true'"
+            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; HOOK=\"$ROOT/_sub/ai-venture/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] || HOOK=\"$ROOT/template/scripts/av-hook.py\"; [[ -n \"$ROOT\" && -f \"$HOOK\" ]] && python3 \"$HOOK\" prompt codex || true'"
           }
         ]
       }
@@ -60,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [[ -n \"$ROOT\" && -f \"$ROOT/_sub/ai-venture/template/scripts/check-credential-repo-boundary-codex.sh\" ]] && bash \"$ROOT/_sub/ai-venture/template/scripts/check-credential-repo-boundary-codex.sh\" || true'"
+            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; HOOK=\"$ROOT/_sub/ai-venture/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] || HOOK=\"$ROOT/template/scripts/av-hook.py\"; [[ -n \"$ROOT\" && -f \"$HOOK\" ]] && python3 \"$HOOK\" pre-tool codex || true'"
           }
         ]
       }
@@ -70,15 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; CHECK=\"$ROOT/_sub/ai-venture/template/scripts/check-git-state-claim.py\"; [[ -n \"$ROOT\" && -f \"$CHECK\" ]] && python3 \"$CHECK\" codex || true'"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; CHECK=\"$ROOT/_sub/ai-venture/template/scripts/check-response-board.py\"; [[ -n \"$ROOT\" && -f \"$CHECK\" ]] && python3 \"$CHECK\" codex || true'"
+            "command": "bash -c 'ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; HOOK=\"$ROOT/_sub/ai-venture/template/scripts/av-hook.py\"; [[ -f \"$HOOK\" ]] || HOOK=\"$ROOT/template/scripts/av-hook.py\"; [[ -n \"$ROOT\" && -f \"$HOOK\" ]] && python3 \"$HOOK\" stop codex || true'"
           }
         ]
       }

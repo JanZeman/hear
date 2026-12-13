@@ -118,13 +118,14 @@ detection script must be written:
   Blocking uses `permissionDecision: "deny"` plus `permissionDecisionReason`, or the same
   exit-code-2-with-stderr fallback as Claude Code.
 
-`ai-venture`'s existing pattern for a script that must reach both vendors: write one shared,
-vendor-neutral script containing the actual detection logic, printing plain text on success and
-nothing on a clean run; then write one thin per-vendor wrapper that calls the shared script and
-reformats its output into that vendor's expected JSON envelope. `scripts/check-pending-migrations.sh`
-(shared logic, plain stdout, wired directly into Claude Code's `UserPromptSubmit`) and
-`scripts/check-pending-migrations-codex.sh` (wraps the same shared script, reformats into Codex's
-`additionalContext` shape) are the worked example; copy that split rather than inventing a new one.
+`ai-venture`'s pattern for a check that must reach both vendors: write one shared,
+vendor-neutral script containing the detection logic (plain text for a reminder, a
+`{"decision": "block", ...}` object for a Stop check, nothing on a clean run), then list it in
+`scripts/av-hook.py`. The dispatcher is the only ai-venture command each adapter registers per
+per-turn event (`av-hook.py prompt|pre-tool|stop claude|codex`); it runs that event's checks in a
+fixed order, joins their output, and wraps it in the vendor's envelope. Never add a per-vendor
+wrapper script or a second adapter entry for a new check; `apply-ai-venture.sh` (`inject_av_hooks`)
+keeps exactly one dispatcher entry per event and leaves project hooks alone.
 
 ### Other vendors
 
@@ -157,8 +158,7 @@ already requires, rather than assuming parity with Claude Code and Codex.
   looks credential-shaped by filename or resolves to a different Git repository than the session's
   own `cwd`. Note in passing while building it: `PreToolUse`'s non-blocking reminder needs the
   structured JSON envelope on *both* vendors, unlike every-turn and session-start, where Claude
-  Code also accepts plain stdout -- budget for a wrapper script per vendor here even when one
-  vendor would otherwise need none.
+  Code also accepts plain stdout; `av-hook.py pre-tool` adds that envelope for each vendor.
 - **After the agent's turn ends** (a `Stop`-shaped event) exists on both vendors and can force the
   turn to continue (`{"decision": "block", "reason": ...}`) rather than end. Both vendors pass
   `stop_hook_active` (true when the turn is already continuing because of a Stop hook) and
@@ -172,7 +172,23 @@ already requires, rather than assuming parity with Claude Code and Codex.
   `# ~~~` lines (`AV-HUMAN-001`).
 
   `check-response-board.py` (`AV-RESPONSE-001`, `AV-SESSION-002`) uses the same shape for the
-  banner and Board.
+  banner and Board, and `check-reply-rules.py` for the reply rules a script can verify: formal
+  Czech address (`AV-COMM-001`, silent when the human writes formally) and preview links that
+  cannot open (`AV-PREVIEW-001`: a `file://` link, a loopback link that does not answer, or any
+  loopback link from a cloud session). `av-hook.py stop` joins every blocking reason into one
+  block, so the agent repairs the reply in one pass.
+- **Rules actually loaded.** Claude Code reads only `CLAUDE.md`, so its managed block carries an
+  `@AGENTS.md` import line: Claude Code expands it into the full contract in every session, also a
+  cloud session opened above the repository where no project hook runs. The guard then skips its
+  own forced print for Claude. As a backstop, `av-hook.py prompt claude` injects `AGENTS.md` once
+  per session when neither the import, the transcript (the guard's print or a read of the file),
+  nor an earlier injection shows the rule text; the reply then says in one line that the rules
+  were not loaded.
+- **Trap and repair command.** The banner is the trap: only an agent that followed `AGENTS.md`
+  opens a session with it, so a first reply without it makes `check-response-board.py` order a
+  visible reload instead of a silent fix. A bare `av` from the human makes `av-hook.py prompt`
+  re-send `AGENTS.md` in full with the order to reload it and say so; the adapters' managed
+  block states the same for sessions where no hook runs.
 - **Before a tool runs, same-repository case**: `check-credential-repo-boundary.sh` also fires when
   the target lies in a sibling worktree of the session's repository, with a worktree-specific
   reminder (confirm the task names that worktree) instead of the secrets one.

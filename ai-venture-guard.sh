@@ -641,9 +641,18 @@ success "Integrity guard passed."
 # roadmap item 090. .codex/hooks.json sets AI_VENTURE_VENDOR=codex on the exact command that
 # invokes this guard, specifically so this check can tell; no other supported vendor sets it, so
 # an unset or different value preserves today's behavior.
+#
+# Claude Code gets the same native delivery when CLAUDE.md imports the file with an `@AGENTS.md`
+# line: the import loads AGENTS.md with CLAUDE.md in every session, also where no project hook
+# runs (a cloud session opened above the repository), so printing it here too would only send it
+# twice. Without that line the forced print stays, and av-hook.py's prompt check injects the
+# rules on the first turn of any Claude session that still lacks them.
 if [[ "${AI_VENTURE_VENDOR:-}" == "codex" ]]; then
   echo ""
   echo -e "${DIM}AGENTS.md: delivered via Codex's own native read; the forced copy is skipped for this vendor.${NC}"
+elif [[ "${AI_VENTURE_VENDOR:-}" == "claude" ]] && grep -Fqx '@AGENTS.md' CLAUDE.md 2>/dev/null; then
+  echo ""
+  echo -e "${DIM}AGENTS.md: delivered via CLAUDE.md's @AGENTS.md import; the forced copy is skipped.${NC}"
 else
   echo ""
   echo -e "${BOLD}${BLUE}=== AGENTS.md (forced into context every session -- see AGENTS.md itself) ===${NC}"

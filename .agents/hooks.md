@@ -16,16 +16,15 @@ bash "$(git rev-parse --show-toplevel)/ai-venture-guard.sh"
 
 ## on-every-change
 
-Read and follow `AGENTS.md` in full; it is the canonical behavior contract.
+Read and follow `AGENTS.md` in full. A bare `av` from the human means you broke it: re-read it
+now, say so in one line, and continue under it.
 
 ## on-task-start
 
-Begin the first user-visible response of each session with the banner specified by
-`AV-SESSION-002` in `AGENTS.md`; show it once.
+Begin the first user-visible response of each session with the `AV-SESSION-002` banner, once.
 
 After that banner, render the AI-venture Board and first-response SESSION introduction required by
 `AV-RESPONSE-001` in `AGENTS.md`.
 
-Before substantive work, make sure you understand the Venture Context, Goals, current Roadmap,
-and applicable human-authority and safety boundaries; load the standards and skills routed by
-`AGENTS.md`.
+Before substantive work, load the Venture Context, Goals, Roadmap, and the standards and skills
+`AGENTS.md` routes.
